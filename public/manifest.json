@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Video Local Downloader",
+  "version": "1.0.0",
+  "description": "Send Video URLs (Youtube, X, Tiktok, Instagram) to a local ytdlp-nodejs server.",
+  "permissions": ["activeTab"],
+  "host_permissions": ["http://localhost:4000/*"],
+  "action": {
+    "default_popup": "index.html",
+    "default_title": "Download Video"
+  }
+}
