@@ -15,7 +15,6 @@ export default function App() {
   const [url, setUrl] = useState('hello');
   const [format, setFormat] = useState('video');
   const [status, setStatus] = useState('idle'); // idle | loading | success | error
-  const [message, setMessage] = useState('');
 
   useEffect(() => {
     // Query the active Chrome tab
@@ -29,35 +28,37 @@ export default function App() {
 
   const handleDownload = async () => {
     setStatus('loading');
-    setMessage('Downloading to your Downloads folder...');
 
-    // try {
-    //   const response = await fetch('http://localhost:4000/download', {
-    //     method: 'POST',
-    //     headers: { 'Content-Type': 'application/json' },
-    //     body: JSON.stringify({ url, format }),
-    //   });
+    try {
+      const response = await fetch('http://localhost:4000/download', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url, format }),
+      });
 
-    //   const data = await response.json();
+      const data = await response.json();
 
-    //   if (!response.ok) {
-    //     throw new Error(data.error || 'Server error');
-    //   }
+      if (!response.ok) {
+        throw new Error(data.error || 'Server error');
+      }
 
-    //   setStatus('success');
-    //   setMessage(data.message);
-    // } catch (err: any) {
-    //   setStatus('error');
-    //   setMessage(err.message || 'Ensure local server is running on port 4000.');
-    // }
+      setStatus('success');
+    } catch (err: any) {
+      setStatus('error');
+    }
   };
 
   const isYouTubeVideo = url.includes('youtube.com/watch');
 
   if (isYouTubeVideo) {
     return (
-      <div className="flex h-screen justify-center items-center text-white p-2">
-        <div className="w-1/4 bg-black rounded-md p-2">
+      <div
+        className=" text-white"
+        style={{
+          width: '350px',
+        }}
+      >
+        <div className="w-1/4 bg-black p-2">
           <p className="text-center">Navigate to a YouTube video page to download.</p>
         </div>
       </div>
@@ -65,8 +66,13 @@ export default function App() {
   }
 
   return (
-    <div className="flex h-screen justify-center items-center text-white p-2">
-      <div className="w-1/4 bg-black rounded-md p-8">
+    <div
+      className="text-white"
+      style={{
+        width: '350px',
+      }}
+    >
+      <div className="bg-black p-8">
         <h2 className="text-xl font-bold mb-4">Choose Format</h2>
         <div className="space-y-3">
           {options.map((option) => {
