@@ -25,6 +25,8 @@ router.get('/download', async (request, response, next) => {
       status: 200,
       message: 'Download on Progres',
     });
+    await client.set('status', String('0%'));
+
     await downloadYoutubeAudio(url as string, type);
   } catch (error) {
     response.status(500).json({ status: 500, message: 'Internal Service Error' });
