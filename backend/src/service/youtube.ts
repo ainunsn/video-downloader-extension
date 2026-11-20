@@ -14,7 +14,7 @@ export async function downloadYoutubeAudio(url: string, type: 'mp4' | 'mp3') {
       .type(type)
       .on('progress', async (p) => {
         console.log(`${p.percentage_str}`);
-        await client.set('status', String(p.percentage_str || 0));
+        await client.set('status', String(p.percentage_str || '0%'));
       })
       .run();
 

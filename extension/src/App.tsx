@@ -2,19 +2,44 @@ import { useEffect, useState } from 'react';
 
 const options = [
   {
-    id: 'video',
+    id: 'mp4',
     title: 'Video',
   },
   {
-    id: 'audio',
+    id: 'mp3',
     title: 'Audio',
   },
 ];
 
 export default function App() {
-  const [url, setUrl] = useState('hello');
-  const [format, setFormat] = useState('video');
-  const [status, setStatus] = useState('idle'); // idle | loading | success | error
+  const [url, setUrl] = useState('https://x.com/kysanagisa/status/2123423383170044171');
+  const [format, setFormat] = useState('mp4');
+  const [status, setStatus] = useState(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const response = await fetch('http://localhost:4000/api/status');
+        const result = await response.json();
+        setStatus(result.data);
+        if (!result.data) {
+          setIsDownloading(false);
+        }
+      } catch (error) {
+        console.error('Fetch error:', error);
+      }
+    };
+
+    // Fetch immediately when component mounts
+    fetchData();
+
+    // Fetch every 30 seconds
+    const interval = setInterval(fetchData, 1000);
+
+    // Cleanup when component unmounts
+    return () => clearInterval(interval);
+  }, [isDownloading]);
 
   useEffect(() => {
     // Query the active Chrome tab
@@ -27,13 +52,11 @@ export default function App() {
   }, []);
 
   const handleDownload = async () => {
-    setStatus('loading');
-
+    setIsDownloading(true);
     try {
-      const response = await fetch('http://localhost:4000/download', {
-        method: 'POST',
+      const response = await fetch(`http://localhost:4000/api/download?type=${format}&url=${url}`, {
+        method: 'GET',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url, format }),
       });
 
       const data = await response.json();
@@ -41,16 +64,16 @@ export default function App() {
       if (!response.ok) {
         throw new Error(data.error || 'Server error');
       }
-
-      setStatus('success');
     } catch (err: any) {
-      setStatus('error');
+      console.log(err);
     }
   };
 
-  const isYouTubeVideo = url.includes('youtube.com/watch');
+  const validDomain = ['youtube.com/watch', 'tiktok.com', 'x.com', 'instagram.com/reels'];
 
-  if (isYouTubeVideo) {
+  const isValidUrl = validDomain.some((domain) => url.includes(domain));
+
+  if (!isValidUrl) {
     return (
       <div
         className=" text-white"
@@ -109,7 +132,9 @@ export default function App() {
           })}
         </div>
 
-        <button disabled={status === 'loading'} onClick={handleDownload} className="bg-red-500 rounded-sm w-full mt-4 p-3 cursor-pointer hover:bg-red-600 disabled:bg-red-300 disabled:cursor-default">
+        {status !== null && <p className="pt-2">Download on progress {status}</p>}
+
+        <button disabled={status !== null} onClick={handleDownload} className="bg-red-500 rounded-sm w-full mt-4 p-3 cursor-pointer hover:bg-red-600 disabled:bg-red-300 disabled:cursor-default">
           Download
         </button>
       </div>
